@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biology Trivia: Units 1-4 Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Auto-running biology review trivia game for Units 1 to 4: characteristics of life and kingdoms, the cell cycle and cancer, macromolecules, digestion and enzymes, and photosynthesis, ATP and cellular respiration. Each multiple-choice question has four options and a 20 second timer, then the answer is shown and the next question starts. Includes diagrams of mitosis, chloroplasts, ATP, food labels, the digestive system and enzymes. Starts on its own and draws 50 random questions per round, then begins a new round. Like a classroom quiz game or test review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fs:18px;
+  --bg:#fbf7ef; --card:#ffffff; --ink:#1b1b1f; --muted:#5a5a66; --line:#cfc8b8;
+  --blue:#1f5fbf; --green:#1b7a34; --red:#b3261e; --amber:#b45309;
+  --u1:#1b7a34; --u2:#6a1b9a; --u3:#a14a07; --u4:#0b6e7f;
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;
+  font-family:'Atkinson Hyperlegible Next',Verdana,serif;line-height:1.5;letter-spacing:.015em;text-align:left}
+#app{max-width:1300px;margin:0 auto;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;justify-content:center;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{line-height:1.25;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid #ffb703;outline-offset:2px}
+[hidden]{display:none!important}
+
+/* menu */
+.menu{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:28px}
+.menu h1{font-size:2rem;margin-bottom:6px}
+.menu p{margin:6px 0 18px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.big{border:3px solid var(--ink);background:#fff;border-radius:14px;padding:16px;text-align:left;font-weight:600;min-height:92px}
+.big small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
+.big:hover{background:#fff7dc}
+.big.u1{border-color:var(--u1)} .big.u2{border-color:var(--u2)} .big.u3{border-color:var(--u3)} .big.u4{border-color:var(--u4)}
+.big.quick{border-style:dashed}
+.opt-row{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:16px;color:var(--muted)}
+.opt-row label{display:flex;gap:8px;align-items:center}
+.sz button{border:2px solid var(--line);background:#fff;border-radius:8px;padding:4px 12px;font-weight:700}
+
+/* game */
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tag{border-radius:999px;padding:4px 14px;font-weight:700;color:#fff}
+.tag.u1{background:var(--u1)} .tag.u2{background:var(--u2)} .tag.u3{background:var(--u3)} .tag.u4{background:var(--u4)}
+.meta{color:var(--muted);font-weight:600}
+.timer{display:flex;align-items:center;gap:14px;margin:6px 0 14px}
+.secs{min-width:78px;height:78px;border-radius:50%;border:5px solid var(--blue);display:flex;align-items:center;justify-content:center;
+  font-size:2.1rem;font-weight:700;background:#fff;flex:none}
+.track{flex:1;height:22px;background:#e6e0d2;border-radius:999px;overflow:hidden;border:2px solid var(--line)}
+#bar{height:100%;width:100%;background:var(--blue);transition:width .1s linear}
+.timer.low .secs{border-color:var(--red);color:var(--red)} .timer.low #bar{background:var(--red)}
+.timer.reveal .secs{border-color:var(--green);color:var(--green);font-size:1.6rem} .timer.reveal #bar{background:var(--green)}
+.timer.reveal{visibility:hidden}
+.secs{border:0;position:relative;isolation:isolate;--ring:var(--blue);background:conic-gradient(var(--ring) calc(var(--p,100)*1%),#d8d1c0 0)}
+.secs::before{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff;z-index:-1}
+.timer.low .secs{--ring:var(--red);animation:pulse .8s ease-in-out infinite}
+#score{display:none}
+body{transition:background-color .7s}
+body[data-u="1"]{--bg:#eef6ea}
+body[data-u="2"]{--bg:#f4eefa}
+body[data-u="3"]{--bg:#fbf0e4}
+body[data-u="4"]{--bg:#e6f4f6}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.prog{height:8px;background:#ddd6c6;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.prog i{display:block;height:100%;width:0;background:var(--ink);transition:width .6s}
+.qcard{position:relative}
+.qcard.enter{animation:rise .45s both}
+.reveal-box{animation:rise .35s both}
+.banner{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 28px;border-radius:999px;font-size:1.6rem;font-weight:700;z-index:6;pointer-events:none;opacity:0;white-space:nowrap}
+.banner.show{animation:banner 3s both}
+#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes pulse{50%{transform:scale(1.1)}}
+@keyframes banner{0%{opacity:0;transform:translate(-50%,-20px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-10px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.phase{font-weight:700;margin:0 0 2px}
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px}
+#qtext{font-size:clamp(1.6rem,3.6vw,2.8rem);text-align:center;text-wrap:balance;margin:4px auto}
+#fig{margin:14px 0 4px;text-align:center}
+#fig svg{width:100%;max-width:780px;max-height:min(40vh,380px);height:auto;background:#fff;border:2px solid var(--line);border-radius:12px}
+#fig svg text{font-family:inherit;fill:#1b1b1f}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.opt .txt{min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 14px;font-size:clamp(1.1rem,2.2vw,1.5rem);min-height:68px;align-items:center}
+.opt .chip{flex:none;width:38px;height:38px;border-radius:10px;background:var(--ink);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.opt .txt{flex:1;padding-top:5px}
+.opt .badge{flex:none;font-weight:700;font-size:.85rem;padding-top:7px}
+.opt{background:var(--t,#fff);border-color:var(--c,var(--ink));animation:rise .4s both}
+.opt .chip{background:var(--c,var(--ink))}
+.opt:nth-child(1){--c:#1f5fbf;--t:#eef4ff}
+.opt:nth-child(2){--c:#c2410c;--t:#fff2e6;animation-delay:.08s}
+.opt:nth-child(3){--c:#5b3fc4;--t:#f3efff;animation-delay:.16s}
+.opt:nth-child(4){--c:#0e7490;--t:#e8f6fa;animation-delay:.24s}
+.opt.right{animation:pop .55s ease-out}
+.opt{position:relative}
+.opt .badge{position:absolute;top:-12px;right:14px;padding:1px 12px;background:#fff;border:2px solid currentColor;border-radius:999px;line-height:1.4;color:var(--blue)}
+.opt .badge:empty{display:none}
+.opt.right .badge{color:var(--green)}
+.opt.wrong .badge{color:var(--red)}
+.opt:hover:not(:disabled){background:#fff7dc}
+.opt.picked{border-color:var(--blue);background:#e8f0ff}
+.opt.picked .chip{background:var(--blue)}
+.opt.right{border-color:var(--green);background:#e4f5e8}
+.opt.right .chip{background:var(--green)}
+.opt.wrong{border-color:var(--red);background:#fde8e6}
+.opt.wrong .chip{background:var(--red)}
+.opt.dim{opacity:.6}
+.opt:disabled{cursor:default}
+.reveal-box{margin-top:16px;border:3px solid var(--green);background:#f0faf2;border-radius:14px;padding:14px 16px}
+.reveal-box h3{font-size:1.5rem;margin-bottom:4px}
+.reveal-box p{font-size:1.15rem}
+.reveal-box p{margin:4px 0}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{border:3px solid var(--ink);background:#fff;border-radius:12px;padding:8px 18px;font-weight:700}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:hover{filter:brightness(.96)}
+.hint{color:var(--muted);font-size:.85rem;margin-top:10px}
+
+/* end */
+.end{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:28px}
+.end h2{font-size:1.8rem;margin-bottom:8px}
+.end table{border-collapse:collapse;margin:12px 0}
+.end td,.end th{border:2px solid var(--line);padding:6px 14px;text-align:left}
+</style>
+<div id="app">
+
+  <section id="menu" class="menu" hidden>
+    <h1>Biology Trivia: Units 1-4 Review</h1>
+    <p>Each question shows up with four answer choices. You get <strong>20 seconds</strong> to decide, then the correct answer appears, and the next question starts on its own.</p>
+    <div class="grid">
+      <button class="big u1" data-unit="1">Unit 1<small>Characteristics of Life and Kingdoms</small></button>
+      <button class="big u2" data-unit="2">Unit 2<small>Cell Cycle and Cancer</small></button>
+      <button class="big u3" data-unit="3">Unit 3<small>Chemistry of Life: Macromolecules, Digestion, Enzymes</small></button>
+      <button class="big" data-unit="all">All Units (1-4)<small id="allCount"></small></button>
+      <button class="big u4" data-unit="4">Unit 4<small>Photosynthesis, ATP, Cellular Respiration</small></button>
+      <button class="big quick" data-unit="quick">Quick Mix<small>random questions from all four units</small></button>
+    </div>
+    <div class="opt-row">
+      <label><input type="checkbox" id="shuffleQ"> Mix up the question order (answer choices never move)</label>
+      
+    </div>
+    <p class="hint">Tip: click an answer (or press A, B, C, D) to lock in your pick. You can change it until time runs out. Press Space to pause.</p>
+  </section>
+
+  <section id="game" hidden>
+    <div class="brand"><b>Biology Trivia</b><span>Units 1-4 Review</span></div>
+    <div class="prog"><i id="progbar"></i></div>
+    <div class="top">
+      <span id="unitTag" class="tag"></span>
+      <span id="count" class="meta"></span>
+      <span id="score" class="meta"></span>
+    </div>
+    <div id="timer" class="timer">
+      <div class="secs" id="secs" aria-live="off">20</div>
+      <div style="flex:1">
+        <p class="phase" id="phase">Think it over!</p>
+        <div class="track"><div id="bar"></div></div>
+      </div>
+    </div>
+    <div id="banner" class="banner" hidden></div>
+    <div class="qcard">
+      <h2 id="qtext"></h2>
+      <div id="fig"></div>
+      <div id="opts" class="opts"></div>
+      <div id="reveal" class="reveal-box" hidden></div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="pauseBtn">Pause (Space)</button>
+      <button class="btn" id="skipBtn">Skip ahead &rarr;</button>
+      <button class="btn" id="menuBtn">New random round</button>
+      <button class="btn" id="fsBtn">Full screen (F)</button>
+      <span class="sz">Text size: <button id="smaller" aria-label="Smaller text">A-</button> <button id="larger" aria-label="Larger text">A+</button></span>
+    </div>
+    <p class="hint" id="pausedNote" hidden><strong>Paused.</strong> Press Space or Resume to keep going.</p>
+  </section>
+
+  <section id="end" class="end" hidden>
+    <canvas id="cf"></canvas>
+    <h2>Review complete!</h2>
+    <div id="endBody"></div>
+    <div class="controls">
+      <button class="btn primary" id="againBtn">Play again</button>
+      <button class="btn" id="endMenuBtn" hidden>Back to menu</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ---------- SETTINGS ---------- */
+const QUESTION_SECONDS = 20;   // time to answer
+const REVEAL_SECONDS   = 4;    // how long the answer stays up before the next question
+const QUICK_COUNT      = 50;   // questions per round, drawn at random
+
+/* ---------- SVG HELPERS ---------- */
+const svg=(vb,inner,label)=>`<svg viewBox="${vb}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const badge=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="12" fill="#fff" stroke="#1b1b1f" stroke-width="2.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="700">${n}</text>`;
+const arrowDef=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>`;
+const arrow=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#555" stroke-width="3" marker-end="url(#ar)"/>`;
+
+/* ---------- FIGURES ---------- */
+function figFrog(){
+  const eggs=[[55,82],[77,76],[99,84],[65,104],[89,106],[77,124]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="#e8f5d0" stroke="#4a7a2a" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3.5" fill="#2d4a18"/>`).join('');
+  const tad=`<ellipse cx="200" cy="95" rx="20" ry="14" fill="#5a8f3a"/><path d="M218,95 Q245,80 265,95 Q245,110 218,95 Z" fill="#5a8f3a"/><circle cx="192" cy="90" r="3" fill="#fff"/>`;
+  const tad2=`<ellipse cx="375" cy="95" rx="24" ry="16" fill="#5a8f3a"/><path d="M397,95 Q410,88 420,95 Q410,102 397,95Z" fill="#5a8f3a"/><circle cx="364" cy="89" r="3" fill="#fff"/><path d="M360,108 L350,130 M388,108 L400,130" stroke="#3f6e27" stroke-width="6" stroke-linecap="round"/>`;
+  const frog=`<ellipse cx="545" cy="100" rx="36" ry="24" fill="#4c9a2a"/><circle cx="566" cy="78" r="7" fill="#4c9a2a"/><circle cx="548" cy="76" r="7" fill="#4c9a2a"/><circle cx="567" cy="78" r="3" fill="#111"/><circle cx="549" cy="76" r="3" fill="#111"/><path d="M520,112 L503,136 L536,136" stroke="#3a7a1f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M566,120 L574,142" stroke="#3a7a1f" stroke-width="6" stroke-linecap="round"/>`;
+  const lab=(x,t)=>`<text x="${x}" y="178" text-anchor="middle" font-size="16" font-weight="600">${t}</text>`;
+  return svg("0 0 640 200",arrowDef+eggs+tad+tad2+frog+arrow(115,95,160,95)+arrow(285,95,325,95)+arrow(440,95,480,95)+lab(77,"Eggs")+lab(215,"Tadpole")+lab(385,"Tadpole with legs")+lab(545,"Adult frog"),"Frog life cycle: eggs, tadpole, tadpole with legs, adult frog");
+}
+function figO2(){
+  const xs=[110,190,270,350,430],labs=["8:00 am","10:00 am","3:00 pm","6:00 pm","10:00 pm"];
+  let g=`<text x="270" y="24" text-anchor="middle" font-size="16" font-weight="700">Object A: Internal Oxygen Percentage (%)</text>`;
+  [0,10,20,30].forEach(v=>{const y=210-v*5;g+=`<line x1="70" y1="${y}" x2="480" y2="${y}" stroke="#d0d0d0"/><text x="62" y="${y+5}" text-anchor="end" font-size="13">${v}%</text>`});
+  g+=`<line x1="70" y1="50" x2="70" y2="210" stroke="#333" stroke-width="2"/><line x1="70" y1="210" x2="480" y2="210" stroke="#333" stroke-width="2"/>`;
+  g+=`<polyline points="${xs.map(x=>x+',80').join(' ')}" fill="none" stroke="#1f5fbf" stroke-width="4"/>`;
+  xs.forEach((x,i)=>{g+=`<circle cx="${x}" cy="80" r="6" fill="#1f5fbf"/><text x="${x}" y="232" text-anchor="middle" font-size="12">${labs[i]}</text><text x="${x}" y="68" text-anchor="middle" font-size="12" font-weight="700">26%</text>`});
+  return svg("0 0 500 245",g,"Line graph showing Object A internal oxygen stays at 26 percent at every time of day");
+}
+function figCells(){
+  const x=`<ellipse cx="130" cy="115" rx="95" ry="70" fill="#fff3d6" stroke="#8a5a00" stroke-width="3"/>
+  <path d="M85,100 q10,-25 20,0 t20,0 t20,0 M85,125 q10,-25 20,0 t20,0 t20,0" fill="none" stroke="#7a1fa2" stroke-width="3"/>
+  <circle cx="75" cy="150" r="4" fill="#555"/><circle cx="170" cy="155" r="4" fill="#555"/><circle cx="170" cy="72" r="4" fill="#555"/><circle cx="92" cy="68" r="4" fill="#555"/>
+  <text x="130" y="218" text-anchor="middle" font-size="18" font-weight="700">Cell X</text>`;
+  const y=`<ellipse cx="420" cy="115" rx="125" ry="85" fill="#e9f7e4" stroke="#2e7d32" stroke-width="3"/>
+  <circle cx="420" cy="112" r="38" fill="#f3e5ff" stroke="#7a1fa2" stroke-width="3"/>
+  <path d="M398,105 q7,-12 14,0 t14,0 t14,0 M398,122 q7,-12 14,0 t14,0 t14,0" fill="none" stroke="#7a1fa2" stroke-width="3"/>
+  <ellipse cx="350" cy="160" rx="22" ry="11" fill="#ffd9b3" stroke="#a14a07" stroke-width="2.5" transform="rotate(-20 350 160)"/>
+  <ellipse cx="490" cy="165" rx="22" ry="11" fill="#ffd9b3" stroke="#a14a07" stroke-width="2.5" transform="rotate(25 490 165)"/>
+  <circle cx="490" cy="72" r="17" fill="#cfe8ff" stroke="#1f5fbf" stroke-width="2.5"/>
+  <rect x="338" y="62" width="34" height="20" rx="8" fill="#ffe9a8" stroke="#8a5a00" stroke-width="2.5"/>
+  <text x="420" y="222" text-anchor="middle" font-size="18" font-weight="700">Cell Y</text>`;
+  return svg("0 0 560 232",x+y,"Two cells: Cell X is small with DNA floating freely; Cell Y is larger with a nucleus and other membrane-bound organelles");
+}
+function arcPath(cx,cy,R,r,a0,a1){
+  const p=(rad,a)=>{const t=(a-90)*Math.PI/180;return [cx+rad*Math.cos(t),cy+rad*Math.sin(t)]};
+  const [x0,y0]=p(R,a0),[x1,y1]=p(R,a1),[x2,y2]=p(r,a1),[x3,y3]=p(r,a0);
+  const lg=(a1-a0)>180?1:0;
+  return `M${x0},${y0} A${R},${R} 0 ${lg} 1 ${x1},${y1} L${x2},${y2} A${r},${r} 0 ${lg} 0 ${x3},${y3} Z`;
+}
+function figWheel(){
+  const fr=[.40,.25,.20,.10,.05],col=['#b3d9ff','#ffe29a','#c9f0c3','#f5b5b5','#d9c2f0'];
+  let a=0,g='';
+  fr.forEach((f,i)=>{
+    const a1=a+f*360;
+    g+=`<path d="${arcPath(150,140,106,62,a,a1)}" fill="${col[i]}" stroke="#333" stroke-width="2"/>`;
+    const m=(a+a1)/2,t=(m-90)*Math.PI/180;
+    g+=badge(150+84*Math.cos(t),140+84*Math.sin(t),i+1);
+    a=a1;
+  });
+  g+=`<text x="150" y="20" text-anchor="middle" font-size="14" font-weight="700">START &darr;</text>
+  <text x="150" y="136" text-anchor="middle" font-size="15" font-weight="700">Cell cycle</text>
+  <text x="150" y="156" text-anchor="middle" font-size="13">goes clockwise</text>`;
+  return svg("0 0 300 270",g,"Cell cycle wheel with five numbered stages going clockwise from the top");
+}
+const Xc=(x,y,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-7,-12 L7,12 M7,-12 L-7,12" stroke="#7a1fa2" stroke-width="5" stroke-linecap="round" fill="none"/></g>`;
+const cen=(x,y,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})" fill="#444"><rect x="-9" y="-3" width="18" height="6" rx="2"/><rect x="-3" y="3" width="6" height="12" rx="2"/></g>`;
+function figMit(ph){
+  const out=`<ellipse cx="120" cy="95" rx="105" ry="80" fill="#fff6e0" stroke="#8a5a00" stroke-width="3"/>`;
+  const sq=(x,y)=>`<path d="M${x},${y} q7,-9 14,0 t14,0 t14,0" fill="none" stroke="#7a1fa2" stroke-width="2.5"/>`;
+  let g='';
+  if(ph==='interphase'){
+    g=out+`<circle cx="120" cy="95" r="40" fill="#f3e5ff" stroke="#7a1fa2" stroke-width="3"/>`+sq(98,80)+sq(98,96)+sq(98,112)+cen(185,60)+cen(196,70,90);
+  }else if(ph==='prophase'){
+    g=out+`<circle cx="120" cy="95" r="46" fill="#f3e5ff" stroke="#7a1fa2" stroke-width="3" stroke-dasharray="6 5"/>`
+      +Xc(100,80,20)+Xc(138,82,-15)+Xc(104,110,-25)+Xc(137,108,10)+cen(32,95,90)+cen(208,95,-90)
+      +`<g stroke="#999" stroke-width="1.5" stroke-dasharray="3 4"><line x1="42" y1="95" x2="78" y2="86"/><line x1="42" y1="95" x2="78" y2="106"/><line x1="198" y1="95" x2="162" y2="86"/><line x1="198" y1="95" x2="162" y2="106"/></g>`;
+  }else if(ph==='metaphase'){
+    let sp='';[50,78,106,134].forEach(y=>{sp+=`<line x1="42" y1="95" x2="113" y2="${y}" stroke="#999" stroke-width="1.5"/><line x1="198" y1="95" x2="127" y2="${y}" stroke="#999" stroke-width="1.5"/>`});
+    g=out+sp+Xc(120,50,10)+Xc(120,78,-10)+Xc(120,106,8)+Xc(120,134,-8)+cen(32,95,90)+cen(208,95,-90);
+  }else if(ph==='anaphase'){
+    let sp='',ch='';
+    [52,80,108,136].forEach(y=>{
+      sp+=`<line x1="42" y1="95" x2="68" y2="${y}" stroke="#999" stroke-width="1.5"/><line x1="198" y1="95" x2="172" y2="${y}" stroke="#999" stroke-width="1.5"/>`;
+      ch+=`<polyline points="${78},${y-9} ${68},${y} ${78},${y+9}" fill="none" stroke="#7a1fa2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${162},${y-9} ${172},${y} ${162},${y+9}" fill="none" stroke="#7a1fa2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    });
+    g=out+sp+ch+cen(32,95,90)+cen(208,95,-90);
+  }else if(ph==='telophase'){
+    g=`<path d="M70,28 C25,28 12,70 12,95 C12,120 25,162 70,162 C100,162 112,150 120,140 C128,150 140,162 170,162 C215,162 228,120 228,95 C228,70 215,28 170,28 C140,28 128,40 120,50 C112,40 100,28 70,28 Z" fill="#fff6e0" stroke="#8a5a00" stroke-width="3"/>`
+      +`<circle cx="66" cy="95" r="30" fill="#f3e5ff" stroke="#7a1fa2" stroke-width="3"/><circle cx="174" cy="95" r="30" fill="#f3e5ff" stroke="#7a1fa2" stroke-width="3"/>`
+      +sq(50,86)+sq(50,102)+sq(158,86)+sq(158,102);
+  }
+  return svg("0 0 240 190",g,"A cell going through the cell cycle");
+}
+function figChrom(){
+  let g=`<text x="100" y="22" text-anchor="middle" font-size="15" font-weight="700">DNA in a non-dividing cell</text>
+  <path d="M30,60 q12,-24 24,0 t24,0 t24,0 t24,0 M30,90 q12,-24 24,0 t24,0 t24,0 t24,0 M30,120 q12,-24 24,0 t24,0 t24,0 t24,0 M30,150 q12,-24 24,0 t24,0 t24,0 t24,0" fill="none" stroke="#7a1fa2" stroke-width="3.5"/>`
+  +badge(60,190,3);
+  g+=`<text x="340" y="22" text-anchor="middle" font-size="15" font-weight="700">DNA in a dividing cell</text>
+  <path d="M322,40 Q340,110 322,185" stroke="#7a1fa2" stroke-width="22" stroke-linecap="round" fill="none" opacity=".9"/>
+  <path d="M358,40 Q340,110 358,185" stroke="#a55fd0" stroke-width="22" stroke-linecap="round" fill="none" opacity=".9"/>
+  <circle cx="340" cy="112" r="7" fill="#222"/>
+  <line x1="352" y1="112" x2="398" y2="112" stroke="#222" stroke-width="2"/>${badge(410,112,1)}
+  <line x1="308" y1="62" x2="262" y2="62" stroke="#222" stroke-width="2"/>${badge(250,62,2)}`;
+  return svg("0 0 440 215",g,"DNA shown as loose coils (3) and as a duplicated chromosome with a centromere (1) and a sister chromatid (2)");
+}
+function figLabels(){
+  const L=[['A',5,'6 g','40 g','9 g'],['B',190,'10 g','0 g','22 g'],['C',375,'23 g','1 g','14 g']];
+  let g='';
+  L.forEach(([n,x,fat,carb,pro])=>{
+    g+=`<rect x="${x}" y="34" width="170" height="190" fill="#fff" stroke="#111" stroke-width="3"/>
+    <text x="${x+85}" y="24" text-anchor="middle" font-size="18" font-weight="700">Label ${n}</text>
+    <text x="${x+10}" y="62" font-size="17" font-weight="700">Nutrition Facts</text>
+    <rect x="${x+8}" y="70" width="154" height="7" fill="#111"/>
+    <text x="${x+10}" y="106" font-size="14">Total Fat</text><text x="${x+160}" y="106" font-size="14" font-weight="700" text-anchor="end">${fat}</text>
+    <line x1="${x+8}" y1="116" x2="${x+162}" y2="116" stroke="#777"/>
+    <text x="${x+10}" y="142" font-size="14">Carbohydrate</text><text x="${x+160}" y="142" font-size="14" font-weight="700" text-anchor="end">${carb}</text>
+    <line x1="${x+8}" y1="152" x2="${x+162}" y2="152" stroke="#777"/>
+    <text x="${x+10}" y="178" font-size="14">Protein</text><text x="${x+160}" y="178" font-size="14" font-weight="700" text-anchor="end">${pro}</text>
+    <line x1="${x+8}" y1="188" x2="${x+162}" y2="188" stroke="#777"/>`;
+  });
+  return svg("0 0 550 232",g,"Three food labels A, B and C showing grams of fat, carbohydrate and protein");
+}
+function figDigest(){
+  let g=`<ellipse cx="190" cy="26" rx="30" ry="15" fill="#f4b6b6" stroke="#8a2f2f" stroke-width="2.5"/>
+  <line x1="190" y1="42" x2="190" y2="102" stroke="#e0a090" stroke-width="9" stroke-linecap="round"/>
+  <path d="M190,100 C236,94 258,126 242,160 C226,192 182,186 176,156 C172,130 170,108 190,100Z" fill="#f7c58a" stroke="#8a5a1f" stroke-width="2.5"/>
+  <path d="M58,118 C90,100 150,106 176,126 C170,162 120,172 80,162 C54,152 48,132 58,118 Z" fill="#c4614a" stroke="#6b2b1c" stroke-width="2.5"/>
+  <ellipse cx="146" cy="178" rx="9" ry="15" fill="#4f9d4f" stroke="#245a24" stroke-width="2.5"/>
+  <path d="M118,312 V196 H262 V312" fill="none" stroke="#b07a50" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M190,210 C240,214 240,228 190,232 C140,236 140,250 190,254 C240,258 240,272 190,276 C150,280 150,292 190,296" fill="none" stroke="#e8a0c0" stroke-width="12" stroke-linecap="round"/>`;
+  g+=badge(240,26,1)+badge(285,140,2)+badge(34,140,3)+badge(104,190,4)
+    +`<line x1="248" y1="254" x2="296" y2="254" stroke="#222" stroke-width="2"/>`+badge(310,254,5)
+    +`<line x1="270" y1="312" x2="296" y2="320" stroke="#222" stroke-width="2"/>`+badge(310,322,6)
+    +`<text x="190" y="338" text-anchor="middle" font-size="12">Simplified diagram</text>`;
+  return svg("0 0 380 345",g,"Simplified digestive system with six numbered organs");
+}
+function figRxn(type){
+  const drop=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0,-20 C12,-4 16,6 0,16 C-16,6 -12,-4 0,-20Z" fill="#8ecae6" stroke="#1f5fbf" stroke-width="2.5"/><text x="0" y="38" text-anchor="middle" font-size="15" font-weight="700">H₂O</text></g>`;
+  const blk=(x,c)=>`<rect x="${x}" y="55" width="50" height="50" rx="6" fill="${c}" stroke="#333" stroke-width="2.5"/>`;
+  let g=arrowDef;
+  if(type==='c'){
+    g+=blk(40,'#8ecae6')+blk(110,'#ffb703')+arrow(190,80,250,80)+blk(280,'#8ecae6')+blk(330,'#ffb703')+`<line x1="330" y1="60" x2="330" y2="100" stroke="#333" stroke-width="3"/>`+drop(440,78);
+  }else{
+    g+=blk(40,'#8ecae6')+blk(90,'#ffb703')+`<line x1="90" y1="60" x2="90" y2="100" stroke="#333" stroke-width="3"/>`+drop(180,78)+arrow(230,80,290,80)+blk(320,'#8ecae6')+blk(390,'#ffb703');
+  }
+  return svg("0 0 500 160",g,"Diagram of a reaction involving two small molecules, a joined molecule and water");
+}
+function figEnz(mode){
+  const normal=mode==='n';
+  const notch=normal?"L150,100 L150,120 C160,132 190,132 200,120 L200,100 ":"L150,100 L175,128 L200,100 ";
+  let g=arrowDef+`<path d="M80,205 C40,205 40,112 80,100 ${notch}L270,100 C310,112 310,205 270,205 Z" fill="${normal?'#cfe3ff':'#f7d0cc'}" stroke="${normal?'#1f5fbf':'#b3261e'}" stroke-width="3"/>`;
+  if(normal){
+    g+=`<path d="M152,48 L198,48 L198,84 C198,104 152,104 152,84 Z" fill="#ffd166" stroke="#8a5a00" stroke-width="3"/>`
+      +badge(120,165,1)+badge(262,66,2)+`<line x1="249" y1="66" x2="202" y2="66" stroke="#222" stroke-width="2"/>`+badge(232,150,3)+`<line x1="220" y1="147" x2="182" y2="120" stroke="#222" stroke-width="2"/>`
+      +arrow(175,20,175,42);
+  }else{
+    g+=`<path d="M312,40 L358,40 L358,76 C358,96 312,96 312,76 Z" fill="#ffd166" stroke="#8a5a00" stroke-width="3"/>`
+      +`<text x="335" y="128" text-anchor="middle" font-size="40" font-weight="700" fill="#b3261e" style="fill:#b3261e">✗</text>`
+      +`<text x="335" y="152" text-anchor="middle" font-size="13">no fit</text>`
+      +`<text x="120" y="165" text-anchor="middle" font-size="15" font-weight="700">Enzyme after heat</text>`
+      +arrow(300,70,215,100);
+  }
+  return svg("0 0 460 220",g,normal?"Enzyme with an active site and a matching substrate":"Enzyme with a changed active site and a substrate that no longer fits");
+}
+/* ---------- UNIT 4 FIGURES ---------- */
+const arrowC=(x1,y1,x2,y2,c='#555')=>{const a=Math.atan2(y2-y1,x2-x1),h=12,w=7;const bx=x2-h*Math.cos(a),by=y2-h*Math.sin(a);return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="4"/><polygon points="${x2},${y2} ${bx+w*Math.sin(a)},${by-w*Math.cos(a)} ${bx-w*Math.sin(a)},${by+w*Math.cos(a)}" fill="${c}"/>`};
+const sunG=(x,y,r)=>{let g=`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc233" stroke="#c98a00" stroke-width="3"/>`;for(let i=0;i<12;i++){const t=i*Math.PI/6;g+=`<line x1="${x+(r+6)*Math.cos(t)}" y1="${y+(r+6)*Math.sin(t)}" x2="${x+(r+16)*Math.cos(t)}" y2="${y+(r+16)*Math.sin(t)}" stroke="#c98a00" stroke-width="3" stroke-linecap="round"/>`}return g};
+function figATP(){
+  let g=`<rect x="20" y="60" width="120" height="80" rx="10" fill="#cfe3ff" stroke="#1f5fbf" stroke-width="3"/><text x="80" y="107" text-anchor="middle" font-size="18" font-weight="700">Adenine</text>`
+  +`<line x1="140" y1="100" x2="190" y2="100" stroke="#333" stroke-width="4"/>`
+  +`<polygon points="220,56 262,86 246,136 194,136 178,86" fill="#ffe29a" stroke="#8a5a00" stroke-width="3"/><text x="220" y="104" text-anchor="middle" font-size="17" font-weight="700">Ribose</text>`;
+  [340,430,520].forEach((x,i)=>{g+=`<line x1="${i?x-58:250}" y1="100" x2="${x-30}" y2="100" stroke="#333" stroke-width="4"/><circle cx="${x}" cy="100" r="32" fill="#ffd9b3" stroke="#a14a07" stroke-width="3"/><text x="${x}" y="109" text-anchor="middle" font-size="26" font-weight="700">P</text>`});
+  g+=`<path d="M308,148 V158 H552 V148" fill="none" stroke="#333" stroke-width="3"/>`+badge(80,36,'A')+badge(220,30,'B')+badge(430,184,'C');
+  return svg("0 0 580 205",g,"Molecule with adenine (A), ribose (B) and a chain of three phosphate groups (C)");
+}
+function figATPc(){
+  const box=(x,w,c,s,t)=>`<rect x="${x}" y="80" width="${w}" height="64" rx="12" fill="${c}" stroke="${s}" stroke-width="3"/><text x="${x+w/2}" y="121" text-anchor="middle" font-size="22" font-weight="700">${t}</text>`;
+  return svg("0 0 600 220",box(30,130,'#ffd9b3','#a14a07','ATP')+box(420,150,'#cfe3ff','#1f5fbf','ADP + P')+arrowC(172,98,408,98)+arrowC(408,128,172,128)+badge(290,64,1)+badge(290,164,2),"Reaction 1 goes from ATP to ADP plus a phosphate; reaction 2 goes from ADP plus a phosphate back to ATP");
+}
+function figChloro(){
+  const st=x=>[0,1,2,3].map(i=>`<rect x="${x-36}" y="${112+i*18}" width="72" height="14" rx="7" fill="#3d9c3d" stroke="#1f5a1f" stroke-width="2"/>`).join('');
+  let g=`<ellipse cx="260" cy="150" rx="220" ry="100" fill="#d7f0c8" stroke="#2e7d32" stroke-width="5"/>`
+  +`<g stroke="#3d9c3d" stroke-width="3"><line x1="176" y1="140" x2="224" y2="140"/><line x1="176" y1="165" x2="224" y2="165"/><line x1="296" y1="140" x2="344" y2="140"/><line x1="296" y1="165" x2="344" y2="165"/></g>`
+  +st(140)+st(260)+st(380)
+  +`<line x1="260" y1="37" x2="260" y2="112" stroke="#222" stroke-width="2"/>`+badge(260,25,1)
+  +`<line x1="468" y1="232" x2="430" y2="205" stroke="#222" stroke-width="2"/>`+badge(480,240,2)
+  +`<line x1="469" y1="43" x2="429" y2="86" stroke="#222" stroke-width="2"/>`+badge(480,35,3);
+  return svg("0 0 520 270",g,"A chloroplast with stacks of thylakoid discs (1), the gel-filled space around them (2) and the outer membrane (3)");
+}
+function figPlant(){
+  let g=`<rect x="0" y="250" width="560" height="70" fill="#8d6e4a"/>`
+  +`<path d="M280,250 q-30,30 -70,40 M280,250 q-5,35 -10,62 M280,250 q30,25 60,40" fill="none" stroke="#e7d2a8" stroke-width="4" stroke-linecap="round"/>`
+  +`<rect x="258" y="105" width="44" height="147" rx="6" fill="#4c9a2a"/>`
+  +`<ellipse cx="205" cy="165" rx="58" ry="22" fill="#5fb43a" transform="rotate(-22 205 165)"/><ellipse cx="355" cy="145" rx="58" ry="22" fill="#5fb43a" transform="rotate(22 355 145)"/>`
+  +arrowC(268,240,268,122,'#1f5fbf')+arrowC(292,122,292,238,'#c2410c')
+  +arrowC(170,284,236,264,'#1f5fbf')+badge(150,292,1)
+  +arrowC(105,140,165,152)+badge(86,134,2)
+  +arrowC(408,152,472,170)+badge(490,174,3)
+  +`<line x1="318" y1="215" x2="304" y2="215" stroke="#222" stroke-width="2"/>`+badge(332,215,4)
+  +sunG(490,48,24)+arrowC(462,84,410,122,'#c98a00');
+  return svg("0 0 560 320",g,"Plant with numbered arrows: 1 water entering roots, 2 and 3 gases at the leaf, 4 glucose moving through the plant");
+}
+function figGraphs(){
+  const P=(x,t,path)=>`<rect x="${x}" y="40" width="190" height="150" fill="#fff" stroke="#333" stroke-width="2"/><text x="${x+95}" y="28" text-anchor="middle" font-size="18" font-weight="700">${t}</text><path d="${path}" fill="none" stroke="#1f5fbf" stroke-width="5" stroke-linecap="round"/><text x="${x+95}" y="212" text-anchor="middle" font-size="13">Increasing →</text><text x="${x+8}" y="58" font-size="13">Rate</text>`;
+  const A=20,B=235,C=450;
+  return svg("0 0 660 225",
+    P(A,'Graph A',`M${A+12},182 C${A+55},95 ${A+95},62 ${A+180},58`)
+   +P(B,'Graph B',`M${B+12},182 L${B+180},60`)
+   +P(C,'Graph C',`M${C+12},182 C${C+55},40 ${C+120},40 ${C+180},182`),
+   "Three graphs of rate of photosynthesis: A rises then levels off, B rises in a straight line, C rises to a peak then falls");
+}
+function figVenn(){
+  const g=`<circle cx="215" cy="150" r="115" fill="#1f5fbf" fill-opacity=".18" stroke="#1f5fbf" stroke-width="3"/><circle cx="345" cy="150" r="115" fill="#c2410c" fill-opacity=".18" stroke="#c2410c" stroke-width="3"/>`
+  +`<text x="150" y="22" text-anchor="middle" font-size="20" font-weight="700">Aerobic</text><text x="410" y="22" text-anchor="middle" font-size="20" font-weight="700">Anaerobic</text>`
+  +badge(150,150,1)+badge(280,150,2)+badge(410,150,3);
+  return svg("0 0 560 285",g,"Venn diagram of aerobic and anaerobic respiration with three numbered zones: aerobic only, both, anaerobic only");
+}
+function figCycle(){
+  const box=(x,c,s,t1,t2)=>`<rect x="${x}" y="115" width="190" height="90" rx="12" fill="${c}" stroke="${s}" stroke-width="3"/><text x="${x+95}" y="153" text-anchor="middle" font-size="19" font-weight="700">${t1}</text><text x="${x+95}" y="178" text-anchor="middle" font-size="15">${t2}</text>`;
+  const g=box(30,'#d7f0c8','#2e7d32','Chloroplast','photosynthesis')+box(380,'#ffd9b3','#a14a07','Mitochondria','cellular respiration')
+  +sunG(300,38,22)+arrowC(278,68,160,110,'#c98a00')
+  +arrowC(224,140,376,140)+badge(300,118,1)
+  +arrowC(376,182,224,182)+badge(300,206,2);
+  
+  return svg("0 0 600 300",g,"Cycle between a chloroplast and a mitochondrion with numbered arrows");
+}
+function figSetups(){
+  const plant=x=>`<rect x="${x+130}" y="200" width="60" height="34" rx="4" fill="#a8583a"/><line x1="${x+160}" y1="200" x2="${x+160}" y2="140" stroke="#3d8f2a" stroke-width="7" stroke-linecap="round"/><ellipse cx="${x+136}" cy="160" rx="26" ry="11" fill="#5fb43a" transform="rotate(-25 ${x+136} 160)"/><ellipse cx="${x+186}" cy="152" rx="26" ry="11" fill="#5fb43a" transform="rotate(25 ${x+186} 152)"/>`;
+  const lamp=(x,cols,w,op)=>{let s=`<rect x="${x+105}" y="18" width="110" height="18" rx="6" fill="#666"/>`;cols.forEach((c,i)=>{s+=`<line x1="${x+120+i*20}" y1="38" x2="${x+100+i*30}" y2="132" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-opacity="${op}"/>`});return s};
+  const lab=(x,t,s)=>`<text x="${x+160}" y="262" text-anchor="middle" font-size="19" font-weight="700">${t}</text><text x="${x+160}" y="284" text-anchor="middle" font-size="15">${s}</text>`;
+  const g=lamp(0,['#2e9e3e','#2e9e3e','#2e9e3e','#2e9e3e','#2e9e3e'],8,1)+plant(0)+lab(0,'Setup A','Green LEDs, very bright')
+   +lamp(330,['#d62828','#1f5fbf','#d62828','#1f5fbf','#d62828'],3,.55)+plant(330)+lab(330,'Setup B','Red and blue LEDs, dim');
+  return svg("0 0 660 295",g,"Two grow setups: A uses very bright green LED lights, B uses dim red and blue LED lights");
+}
+function figSpectrum(){
+  const X=l=>60+(l-400)*1.8,Y=a=>200-a*140;
+  const ab=l=>.95*Math.exp(-Math.pow((l-440)/22,2))+.85*Math.exp(-Math.pow((l-665)/18,2))+.18*Math.exp(-Math.pow((l-480)/30,2))+.06;
+  let pts='';for(let l=400;l<=700;l+=5)pts+=`${X(l).toFixed(1)},${Y(ab(l)).toFixed(1)} `;
+  const cols=["#6a0dad","#1f5fbf","#1aa7a7","#2e9e3e","#e6d700","#ff8a00","#d62828"];
+  let g=`<defs><linearGradient id="sp" x1="0" x2="1">${cols.map((c,i)=>`<stop offset="${(i/(cols.length-1)*100).toFixed(0)}%" stop-color="${c}"/>`).join('')}</linearGradient></defs>`
+  +`<line x1="60" y1="40" x2="60" y2="200" stroke="#333" stroke-width="2"/><line x1="60" y1="200" x2="600" y2="200" stroke="#333" stroke-width="2"/>`
+  +`<polygon points="${X(400)},200 ${pts}${X(700)},200" fill="#2e9e3e" fill-opacity=".2"/><polyline points="${pts}" fill="none" stroke="#1b7a34" stroke-width="4" stroke-linejoin="round"/>`
+  +`<rect x="60" y="212" width="540" height="20" fill="url(#sp)"/>`;
+  [400,450,500,550,600,650,700].forEach(l=>{g+=`<text x="${X(l)}" y="252" text-anchor="middle" font-size="13">${l}</text>`});
+  g+=`<text x="330" y="272" text-anchor="middle" font-size="14" font-weight="700">Wavelength of light (nm)</text><text x="20" y="120" text-anchor="middle" font-size="14" font-weight="700" transform="rotate(-90 20 120)">Light absorbed by chlorophyll</text>`;
+  return svg("0 0 640 280",g,"Absorption graph for chlorophyll: high in blue-violet and red light, low in green light");
+}
+function figATPg(){
+  const pts=[[90,190],[160,162],[235,128],[315,92],[400,52]];
+  let g=`<line x1="70" y1="30" x2="70" y2="205" stroke="#333" stroke-width="2"/><line x1="70" y1="205" x2="450" y2="205" stroke="#333" stroke-width="2"/>`
+  +`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#1f5fbf" stroke-width="5"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#1f5fbf"/>`).join('')
+  +`<text x="260" y="238" text-anchor="middle" font-size="15" font-weight="700">Sugar concentration</text><text x="20" y="118" text-anchor="middle" font-size="15" font-weight="700" transform="rotate(-90 20 118)">ATP made in muscle cells</text>`;
+  return svg("0 0 480 250",g,"Line graph: as sugar concentration increases, ATP made in muscle cells increases");
+}
+
+function getFig(k){
+  if(!k) return '';
+  const [n,a]=k.split(':');
+  return ({frog:figFrog,o2:figO2,cells:figCells,wheel:figWheel,mit:()=>figMit(a),chrom:figChrom,labels:figLabels,digest:figDigest,rxn:()=>figRxn(a),enz:()=>figEnz(a),atp:figATP,atpc:figATPc,chloro:figChloro,plant:figPlant,graphs:figGraphs,venn:figVenn,cycle:figCycle,setups:figSetups,spec:figSpectrum,atpg:figATPg})[n]();
+}
+
+/* ---------- QUESTIONS (answers follow the Unit 1-3 test review keys) ---------- */
+const Q=[
+/* UNIT 1 */
+{u:1,q:"Which of these is NOT one of the six characteristics of life?",o:["Homeostasis","Growth and development","Making noise","Response to stimulus"],a:2,e:"The six are reproduction, homeostasis, response to stimulus, growth and development, adapting and evolving, and organization."},
+{u:1,q:"A mother dog has a puppy that looks very similar to her. Which characteristic of life does this show?",o:["Homeostasis","Reproduction","Organization","Response to stimulus"],a:1,e:"Reproduction is the process by which genetic information is passed on to offspring."},
+{u:1,q:"A frog lives near water and eats insects to keep its water and nutrient levels steady. Which characteristic of life is this?",o:["Reproduction","Growth and development","Homeostasis","Organization"],a:2,e:"Homeostasis means maintaining a stable internal environment."},
+{u:1,f:"frog",q:"Look at the frog life cycle. A tadpole growing legs over time is an example of which characteristic of life?",o:["Growth and development","Homeostasis","Response to stimulus","Reproduction"],a:0,e:"Growth and development: the organism changes by getting larger or developing new structures, like a tadpole turning into a frog."},
+{u:1,q:"A bug is green so it blends in with a leaf and does not get eaten. This is an example of…",o:["Homeostasis","Organization","Growth and development","Adapting and evolving"],a:3,e:"Adaptations are inherited characteristics that help an organism survive. Camouflage is one example."},
+{u:1,q:"The smell of cooking food made a student's mouth water. What is the STIMULUS?",o:["Mouth watering","The student","The smell of the food","Being hungry"],a:2,e:"The stimulus is the smell of food. The response is the mouth watering."},
+{u:1,q:"The rooster crowed when the sun came out. What is the RESPONSE?",o:["The sun coming out","Crowing","Morning","The rooster waking up"],a:1,e:"The sun is the stimulus. Crowing is the response."},
+{u:1,q:"All adaptations must help an organism…",o:["Grow larger","Survive and reproduce","Change color","Find water"],a:1,e:"An adaptation only counts if it helps the organism survive and reproduce."},
+{u:1,q:"Which statement is TRUE?",o:["All living cells have nuclei","Nonliving things can have some characteristics of life","A unicellular organism grows by increasing its number of cells","All living things sweat and shiver to maintain homeostasis"],a:1,e:"Nonliving things can show some characteristics of life, which is why we look for all of them. Prokaryote cells have no nucleus, and unicellular organisms grow by getting bigger, not by adding cells."},
+{u:1,q:"What is the main difference between an autotroph and a heterotroph?",o:["Autotrophs make their own food; heterotrophs must get their food","Autotrophs have nuclei; heterotrophs do not","Autotrophs are always unicellular; heterotrophs are multicellular","Autotrophs eat other organisms; heterotrophs use sunlight"],a:0,e:"Autotrophs make their food (photosynthesis or chemosynthesis). Heterotrophs have to get their food."},
+{u:1,q:"Why is a mushroom a heterotroph and not an autotroph?",o:["It has chloroplasts but does not use them","It absorbs nutrients from dead organisms instead of making its own food","It moves around to find food","It is a prokaryote"],a:1,e:"A mushroom is not making its own food. It absorbs nutrients from dead organisms."},
+{u:1,f:"cells",q:"Look at the two cells. Which one is a eukaryote, and how can you tell?",o:["Cell X, because its DNA is floating freely","Cell X, because it is smaller","Cell Y, because it has a nucleus and membrane-bound organelles","Cell Y, because it has more DNA"],a:2,e:"Eukaryotes have a nucleus and organelles surrounded by membranes. Prokaryotes have no nucleus."},
+{u:1,q:"Which two kingdoms are made of prokaryotes?",o:["Protista and Fungi","Plantae and Animalia","Eubacteria and Archaebacteria","Fungi and Eubacteria"],a:2,e:"Eubacteria and Archaebacteria are the prokaryote kingdoms."},
+{u:1,q:"Organisms that feed on dead, decaying things are called ____ and are considered ____.",o:["producers; autotrophs","decomposers; heterotrophs","decomposers; autotrophs","consumers; autotrophs"],a:1,e:"Decomposers are heterotrophs."},
+{u:1,q:"Which kingdom has prokaryotes that live in extreme environments, like very hot water?",o:["Eubacteria","Protista","Fungi","Archaebacteria"],a:3,e:"Archaebacteria live in extreme environments. Eubacteria live in normal conditions (strep is an example)."},
+{u:1,q:"Which kingdom has unicellular or multicellular eukaryotes with the widest variety of characteristics, including BOTH feeding methods, but no complex organ systems?",o:["Animalia","Protista","Plantae","Fungi"],a:1,e:"Protista show the widest variety and lack complex organ systems."},
+{u:1,q:"How could you tell a fungus from a protist?",o:["Fungi are decomposers that are only heterotrophs; protists can be autotrophs or heterotrophs","Fungi are autotrophs; protists are decomposers","Fungi are prokaryotes; protists are eukaryotes","Fungi have chloroplasts; protists do not"],a:0,e:"Fungi do not move, are usually multicellular, and are only heterotrophs. Protists tend to be unicellular and use a variety of feeding methods."},
+{u:1,q:"Mrs. Binkley found an organism with small rectangular cells, mitochondria, vacuoles, a chloroplast, and complex organ systems. Which kingdom is it?",o:["Fungi","Protista","Animalia","Plantae"],a:3,e:"Eukaryote + autotroph (chloroplast) + multicellular with complex organ systems = Plantae."},
+{u:1,f:"o2",q:"Scientists measured Object A's internal oxygen at five times of day. What characteristic of life does the steady 26% best support?",o:["Reproduction","Homeostasis","Growth and development","Response to stimulus"],a:1,e:"Keeping a stable internal environment is homeostasis."},
+{u:1,q:"Object A has tiny sacs that rupture and blow small, almost identical objects onto other trees. Which characteristic of life is this evidence for?",o:["Homeostasis","Response to stimulus","Reproduction","Organization"],a:2,e:"Passing on the next generation is reproduction."},
+{u:1,q:"Object A is made of tiny square units that look like cells and tested positive for DNA. This is evidence of…",o:["Organization","Reproduction","Homeostasis","Adapting and evolving"],a:0,e:"Organization: living things are made of cells and have DNA."},
+{u:1,q:"Object A grows each day, shrinks in sunlight, makes tiny copies of itself, has cells with DNA, and changes color to match tree bark. What is the best CLAIM?",o:["Object A is non-living","Object A is living","Object A is a rock","There is no way to tell"],a:1,e:"It shows growth, response to stimulus, reproduction, organization, and adaptation, so the claim is that Object A is living."},
+
+/* UNIT 2 */
+{u:2,q:"Which of these is NOT a purpose of mitosis?",o:["Replace dead or damaged cells","Growth of a multicellular organism","Produce genetically different daughter cells","Asexual reproduction in unicellular organisms"],a:2,e:"Mitosis makes genetically IDENTICAL daughter cells."},
+{u:2,q:"A group of checkpoint proteins controls the timing of the cell cycle. What are these proteins called?",o:["Enzymes","Chromosomes","Centrioles","Carbohydrates"],a:0,e:"The checkpoint proteins are enzymes."},
+{u:2,q:"Checkpoint enzymes work like a stoplight. If something in the cell is NOT as it should be, the enzyme acts like…",o:["A green light: keep going","A yellow or red light: delay or stop the cell cycle","A flashing light: speed up","A broken light: nothing happens"],a:1,e:"If everything is fine it is a green light. If not, the enzyme delays or stops the cell, like a yellow or red light."},
+{u:2,q:"What happens if checkpoint proteins are not made, or are made incorrectly?",o:["The cell stops growing forever","The cell makes extra organelles","Uncontrolled cell growth, known as cancer","The cell skips interphase and dies"],a:2,e:"Without working checkpoints, cells can divide uncontrollably. That is cancer."},
+{u:2,f:"wheel",q:"In the cell cycle diagram, at which numbered stage is the DNA copied (replicated)?",o:["Stage 1","Stage 2","Stage 3","Stage 4"],a:1,e:"The cycle goes G1 (1), S (2), G2 (3), mitosis (4), cytokinesis (5). DNA is copied in the S phase."},
+{u:2,f:"wheel",q:"Stages 1, 2, and 3 together make up which part of the cell cycle?",o:["Mitosis","Cytokinesis","Interphase","Telophase"],a:2,e:"G1, S, and G2 are the sub-phases of interphase, where cells spend most of their time."},
+{u:2,q:"During interphase, DNA is in the form of…",o:["Chromosomes","Sister chromatids","Chromatin","Centromeres"],a:2,e:"Chromatin is uncoiled DNA, the form found in a cell that is not dividing."},
+{u:2,q:"Which list shows the four phases of mitosis in the correct order?",o:["Prophase, Anaphase, Metaphase, Telophase","Metaphase, Prophase, Anaphase, Telophase","Prophase, Metaphase, Anaphase, Telophase","Telophase, Prophase, Metaphase, Anaphase"],a:2,e:"PMAT: Prophase, Metaphase, Anaphase, Telophase."},
+{u:2,f:"mit:interphase",q:"Which phase of the cell cycle is shown?",o:["Metaphase","Interphase","Anaphase","Prophase"],a:1,e:"The DNA is uncoiled chromatin inside an intact nucleus. The cell is growing, working, and copying its DNA."},
+{u:2,f:"mit:prophase",q:"Which phase of mitosis is shown?",o:["Interphase","Prophase","Metaphase","Telophase"],a:1,e:"The chromatin has coiled into visible chromosomes, the centrioles are at opposite poles, spindle fibers are forming, and the nuclear membrane is dissolving."},
+{u:2,f:"mit:metaphase",q:"Which phase of mitosis is shown?",o:["Prophase","Anaphase","Metaphase","Telophase"],a:2,e:"The chromosomes are lined up along the equator (middle) of the cell."},
+{u:2,f:"mit:anaphase",q:"Which phase of mitosis is shown?",o:["Anaphase","Metaphase","Prophase","Telophase"],a:0,e:"Sister chromatids are being separated and pulled to opposite poles. Anaphase = AWAY."},
+{u:2,f:"mit:telophase",q:"Which phase of mitosis is shown?",o:["Prophase","Telophase","Anaphase","Interphase"],a:1,e:"Two nuclei are re-forming, the chromosomes are unwinding back into chromatin, and the cell is pinching in the middle."},
+{u:2,q:"During which phase does the centromere split and the sister chromatids get pulled to opposite ends of the cell?",o:["Prophase","Telophase","Interphase","Anaphase"],a:3,e:"Anaphase: the centromere splits and the sister chromatids are pulled apart."},
+{u:2,q:"What is cytokinesis?",o:["Copying the DNA","One cell physically splitting into two cells","Chromosomes lining up in the middle","Chromatin coiling into chromosomes"],a:1,e:"Cytokinesis is when one cell physically splits into two. It begins in telophase."},
+{u:2,q:"How many daughter cells are created by mitosis and cytokinesis?",o:["1","2","4","8"],a:1,e:"Two identical daughter cells."},
+{u:2,f:"chrom",q:"What is the structure labeled 1 that holds the two sister chromatids together?",o:["Centriole","Spindle fiber","Centromere","Nucleolus"],a:2,e:"A chromosome is made of two sister chromatids joined by a centromere."},
+{u:2,f:"chrom",q:"What is the form of DNA labeled 3, uncoiled and found in a cell that is NOT dividing?",o:["Chromosome","Chromatin","Sister chromatid","Centromere"],a:1,e:"Chromatin is uncoiled. When a cell is about to divide, it coils the chromatin into chromosomes."},
+{u:2,q:"Why must a cell's DNA be duplicated before the cell divides?",o:["So the cell can grow bigger","So both new daughter cells get the same amount of DNA","So the cell makes more organelles","So the nucleus can disappear"],a:1,e:"Duplicating DNA first makes sure both daughter cells have the same amount of DNA."},
+{u:2,q:"What is cancer?",o:["A disease caused by too few cells","Uncontrolled cell division caused by a mutation in the DNA","A normal part of interphase","Cells that divide too slowly"],a:1,e:"Cancer is uncontrolled mitosis. A change in the DNA (mutation) makes the cell lose control of its cell cycle."},
+{u:2,q:"Which step of cancer formation comes FIRST?",o:["A tumor develops","The cell cycle cannot stop","A mutagen or carcinogen causes an error in DNA","The defective gene creates a faulty enzyme"],a:2,e:"Order: 1) mutagen/carcinogen causes a DNA error, 2) defective gene, 3) faulty enzyme, 4) cell cycle cannot stop, 5) tumor, 6) metastasis."},
+{u:2,q:"A defective gene creates a faulty checkpoint enzyme. What happens IMMEDIATELY next?",o:["Metastasis","A tumor develops","The DNA mutates","The cell cycle cannot stop because the enzymes are damaged"],a:3,e:"Faulty enzyme (3) leads to a cell cycle that cannot stop (4). The tumor comes after that (5)."},
+{u:2,q:"What is the difference between a benign tumor and a malignant tumor?",o:["Benign tumors are cancerous and spread; malignant tumors are not","Benign tumors are non-cancerous and will not spread; malignant tumors are cancerous and can metastasize","Both spread, but benign tumors are larger","Benign tumors only grow in the skin"],a:1,e:"Benign = non-cancerous and stays put. Malignant = cancerous and can metastasize."},
+{u:2,q:"What is metastasis?",o:["The shrinking of a tumor","The spread of cancer from where it started to other parts of the body","The coiling of chromatin","Cancer that is gone with no detectable trace"],a:1,e:"Metastasis is the spread of cancer to other parts of the body."},
+{u:2,q:"Which of these is a carcinogen, a chemical known to promote cancer?",o:["Tobacco smoke","Sunscreen","Fiber","Water"],a:0,e:"Carcinogens include chemicals found in tobacco products. UV radiation, some viruses, and pollution are also risk factors."},
+{u:2,q:"Which practice can reduce your risk of cancer?",o:["Wearing sunscreen","Eating meals that are high in fat every day","Using tobacco products","Skipping all healthy foods"],a:0,e:"Wearing sunscreen, eating healthy, and avoiding tobacco all lower risk."},
+{u:2,q:"What is remission?",o:["When cancer spreads to a new place","When cancer recedes and there is no detectable trace of it","When a tumor becomes malignant","When cells stop going through interphase"],a:1,e:"Remission happens after treatment, such as chemotherapy, radiation therapy, or surgery."},
+{u:2,q:"Chemotherapy works by targeting cells that are…",o:["Not dividing","Going through mitosis (dividing)","Full of fat","Resting in interphase"],a:1,e:"Chemotherapy targets cells that are dividing, which includes tumor cells."},
+{u:2,q:"Which list puts these in order from least to most complex: cell, organism, organelle, organ system, organ, tissue?",o:["Organelle, cell, tissue, organ, organ system, organism","Cell, organelle, tissue, organ, organism, organ system","Organelle, tissue, cell, organ, organ system, organism","Cell, tissue, organelle, organ system, organ, organism"],a:0,e:"Organelle, cell, tissue, organ, organ system, organism."},
+
+/* UNIT 3 */
+{u:3,q:"Which of these is NOT one of the six most common elements in living things (NCHOPS)?",o:["Nitrogen","Phosphorus","Sulfur","Calcium"],a:3,e:"NCHOPS: Nitrogen, Carbon, Hydrogen, Oxygen, Phosphorus, and Sulfur."},
+{u:3,q:"Why is carbon such a great building block element?",o:["It can form 4 bonds, so it can build large, versatile molecules","It only bonds with hydrogen","It forms 2 bonds, making short chains","It is the lightest element"],a:0,e:"Carbon forms 4 bonds, which lets it build macromolecules, the basis of life."},
+{u:3,q:"The prefix 'mono' means ____, and the prefix 'poly' means ____.",o:["many; one","one; many","two; three","small; large"],a:1,e:"Mono = one, poly = many."},
+{u:3,q:"What is the monomer (subunit) of a protein?",o:["Nucleotide","Monosaccharide","Amino acid","Fatty acid"],a:2,e:"Proteins (polypeptides) are made of amino acids."},
+{u:3,q:"A lipid (fat) is built from glycerol and…",o:["3 amino acids","3 nucleotides","3 fatty acids","3 monosaccharides"],a:2,e:"A triglyceride is glycerol plus 3 fatty acids."},
+{u:3,q:"Which macromolecule is made of nucleotides and carries genetic information?",o:["Proteins","Lipids","Carbohydrates","Nucleic acids (DNA and RNA)"],a:3,e:"Nucleic acids are made of nucleotides."},
+{u:3,q:"Which macromolecule is used for long-term energy storage and insulation?",o:["Carbohydrates","Lipids","Proteins","Nucleic acids"],a:1,e:"Lipids store energy for the long term, insulate, and form protective coatings around cells and organs."},
+{u:3,q:"Fruits, pasta, and bread are rich in which macromolecule, which provides short-term energy?",o:["Lipids","Nucleic acids","Carbohydrates","Proteins"],a:2,e:"Carbohydrates (made of simple sugars) give short-term energy."},
+{u:3,q:"Meats, beans, and nuts are good sources of which macromolecule, used to build body structures like muscle?",o:["Protein","Carbohydrate","Lipid","Nucleic acid"],a:0,e:"Proteins build body structures such as muscle."},
+{u:3,f:"labels",q:"Look at the three food labels. Which macromolecule group does Label A belong in?",o:["Protein","Carbohydrate","Lipid","Nucleic acid"],a:1,e:"Label A has 40 g of carbohydrate, much more than its fat (6 g) or protein (9 g)."},
+{u:3,f:"labels",q:"Which macromolecule group does Label B belong in?",o:["Lipid","Carbohydrate","Nucleic acid","Protein"],a:3,e:"Label B has the most protein (22 g) with 0 g carbohydrate and 10 g fat. A bodybuilder would choose it to build muscle."},
+{u:3,f:"labels",q:"Which macromolecule group does Label C belong in?",o:["Lipid","Protein","Carbohydrate","Nucleic acid"],a:0,e:"Label C has the most fat (23 g) compared to carbohydrate (1 g) and protein (14 g)."},
+{u:3,f:"labels",q:"Which label would help you get the molecules needed for long-term energy storage?",o:["Label A","Label B","Label C","They are all the same"],a:2,e:"Label C has the most fat, and lipids are used for long-term energy storage."},
+{u:3,f:"labels",q:"You are preparing a week ahead for a triathlon and need 'quick' energy molecules. Which label do you choose?",o:["Label C","Label B","Label A","Label B and C"],a:2,e:"Label A is mostly carbohydrates, which give short-term energy."},
+{u:3,q:"What is the difference between chemical and mechanical digestion?",o:["Chemical uses acids and enzymes; mechanical uses physical movement like chewing","Chemical uses chewing; mechanical uses enzymes","Chemical happens only in the mouth; mechanical only in the intestines","There is no difference"],a:0,e:"Chemical digestion uses acids and enzymes. Mechanical digestion uses chewing and muscle churning."},
+{u:3,q:"Which enzyme in saliva starts breaking starch down into simple sugars in the mouth?",o:["Amylase","Bile","Pepsin","Lipase"],a:0,e:"Amylase breaks starch into monosaccharides, starting in the mouth."},
+{u:3,q:"Which two organs of the digestive system carry out BOTH chemical and mechanical digestion?",o:["Mouth and stomach","Liver and gall bladder","Small and large intestines","Esophagus and mouth"],a:0,e:"Mouth (chewing and amylase) and stomach (churning, acids, and enzymes)."},
+{u:3,f:"digest",q:"In the diagram, organ 4 stores bile. What is it called?",o:["Liver","Pancreas","Gall bladder","Stomach"],a:2,e:"The liver makes bile, and the gall bladder stores it."},
+{u:3,f:"digest",q:"Which numbered organ is where the majority of nutrient absorption takes place?",o:["Organ 2","Organ 3","Organ 5","Organ 6"],a:2,e:"Organ 5 is the small intestine. Organ 6, the large intestine, absorbs most of the water."},
+{u:3,q:"The liver produces ____, which helps with the breakdown of ____.",o:["bile; fats","amylase; starch","acid; proteins","enzymes; water"],a:0,e:"Bile helps break down fats."},
+{u:3,q:"Which two types of compounds in the stomach help it carry out chemical digestion?",o:["Acids and enzymes","Bile and water","Starch and sugar","Fats and proteins"],a:0,e:"Acids and enzymes."},
+{u:3,f:"rxn:c",q:"This diagram shows small molecules joining together and releasing water. What is this reaction called?",o:["Hydrolysis","Dehydration synthesis (condensation)","Denaturation","Digestion"],a:1,e:"Dehydration synthesis (condensation) builds larger molecules from smaller ones and creates water."},
+{u:3,f:"rxn:h",q:"This diagram shows a larger molecule being split apart using water. What is this reaction called?",o:["Condensation","Dehydration synthesis","Hydrolysis","Replication"],a:2,e:"Hydrolysis breaks a larger molecule into smaller ones using water."},
+{u:3,q:"A bear packs on reserve fat before hibernating. Which reaction type is happening in high amounts?",o:["Hydrolysis","Condensation (dehydration synthesis)","Denaturation","Mitosis"],a:1,e:"Building up fat stores is condensation (dehydration synthesis). Losing weight is hydrolysis."},
+{u:3,q:"Which class of proteins speeds up chemical reactions that would otherwise be too slow to occur on their own?",o:["Enzymes","Lipids","Nucleic acids","Carbohydrates"],a:0,e:"Enzymes speed up reactions like digestion and metabolism. They are reusable, and their monomer is the amino acid."},
+{u:3,f:"enz:n",q:"In the diagram, which numbered part is the active site?",o:["Part 1","Part 2","Part 3","None of them"],a:2,e:"Part 1 is the enzyme, part 2 is the substrate, and part 3 is the active site. It works like a lock and key: the shapes have to match."},
+{u:3,f:"enz:d",q:"Heat changed this enzyme's shape, and the substrate no longer fits. What is this called?",o:["Denaturation: the active site changed shape","Condensation: the active site got bigger","Hydrolysis: the substrate was split","Reproduction: the enzyme made a copy"],a:0,e:"Denaturation: the active site changes shape, the substrate can no longer fit, and the protein cannot function."},
+{u:3,q:"Which of these can cause an enzyme to denature?",o:["Heat, acids, or bases","Cooling to room temperature","Adding more substrate","Condensation"],a:0,e:"Heat, acids, and bases can denature enzymes."},
+{u:3,q:"What could happen if the enzyme that shuts OFF skin cell growth became denatured?",o:["Skin cells could keep growing and form a tumor","Skin would stop growing and never repair","Skin cells would turn into muscle","Nothing would change"],a:0,e:"If the shut-off enzyme stops working, growth is never turned off, and skin cells can keep growing into a tumor."},
+{u:3,q:"A mountain bike racer is planning meals the week before a big race. What should they look for on a food label, and why?",o:["Carbohydrates, because they need a great deal of short-term energy","Lipids, because fat is the fastest energy","Protein, because it is the main short-term fuel","Nucleic acids, because they store energy"],a:0,e:"Carbohydrates give the short-term energy needed to complete the race."},
+/* UNIT 4 */
+{u:4,f:"atp",q:"In the ATP molecule shown, which letter marks the chain of phosphate groups?",o:["A","B","C","None of them"],a:2,e:"ATP (adenosine triphosphate) = adenine (A) + ribose sugar (B) + three phosphate groups (C)."},
+{u:4,q:"What does ATP stand for?",o:["Adenosine triphosphate","Adenine tri-protein","Atomic transfer phosphate","Amino triglyceride phosphate"],a:0,e:"ATP is adenosine triphosphate, the energy currency of the cell."},
+{u:4,f:"atpc",q:"In the diagram, which numbered reaction RELEASES energy for the cell to use?",o:["Reaction 1: ATP becomes ADP + P","Reaction 2: ADP + P becomes ATP","Both release energy","Neither releases energy"],a:0,e:"Breaking the bond to the third phosphate releases energy. Rebuilding ATP from ADP + P stores energy."},
+{u:4,f:"atpc",q:"In the diagram, which reaction STORES energy by adding a phosphate group?",o:["Reaction 1","Reaction 2","Both","Neither"],a:1,e:"ADP + P becomes ATP in reaction 2, storing energy in the new phosphate bond."},
+{u:4,q:"Which statement about ATP is true?",o:["Cells constantly recycle ATP and ADP","ATP is used once and thrown away","ATP is only made by plants","ATP stores energy for years"],a:0,e:"ATP is a short-term energy carrier that cells constantly break down to ADP and rebuild."},
+{u:4,q:"What is the overall process of photosynthesis?",o:["Light energy is converted into chemical energy stored in glucose","Glucose is broken down to make ATP","Oxygen is converted into carbon dioxide","Water is split to make heat"],a:0,e:"Photosynthesis captures light energy and stores it as chemical energy in glucose."},
+{u:4,q:"Which equation summarizes photosynthesis?",o:["6CO2 + 6H2O + light → C6H12O6 + 6O2","C6H12O6 + 6O2 → 6CO2 + 6H2O + ATP","6O2 + 6H2O → C6H12O6 + 6CO2","C6H12O6 → 2 lactic acid + ATP"],a:0,e:"Reactants: carbon dioxide, water, and light. Products: glucose and oxygen."},
+{u:4,q:"Which are the REACTANTS of photosynthesis?",o:["Carbon dioxide, water, and light energy","Glucose and oxygen","Oxygen and water","Glucose and carbon dioxide"],a:0,e:"Plants take in carbon dioxide and water and use light energy."},
+{u:4,q:"Which are the PRODUCTS of photosynthesis?",o:["Glucose and oxygen","Carbon dioxide and water","ATP and carbon dioxide","Lactic acid and oxygen"],a:0,e:"Photosynthesis makes glucose (sugar) and releases oxygen."},
+{u:4,q:"Which organelle is where photosynthesis takes place?",o:["Chloroplast","Mitochondrion","Nucleus","Ribosome"],a:0,e:"Chloroplasts contain chlorophyll and carry out photosynthesis."},
+{u:4,f:"chloro",q:"In the chloroplast shown, what are the stacks of green discs labeled 1 called?",o:["Thylakoids","Cristae","Vacuoles","Ribosomes"],a:0,e:"Thylakoids are stacked membranes that hold chlorophyll and capture light."},
+{u:4,q:"What is the pigment that absorbs light for photosynthesis?",o:["Chlorophyll","Hemoglobin","Melanin","Keratin"],a:0,e:"Chlorophyll absorbs light energy, mostly red and blue wavelengths."},
+{u:4,f:"spec",q:"Plants look green. What does this graph of chlorophyll absorption explain?",o:["Green light is reflected, not absorbed, so we see green","Green light is absorbed the most","Chlorophyll absorbs no light","Plants make green light"],a:0,e:"Chlorophyll absorbs blue-violet and red light strongly and reflects green, which is the color we see."},
+{u:4,f:"setups",q:"A farmer wants the fastest growth. Which setup should they choose?",o:["Setup A: bright green light","Setup B: red and blue light","Both grow equally","Neither would grow"],a:1,e:"Chlorophyll absorbs red and blue light well, but reflects most green light, so Setup B drives more photosynthesis even though it is dimmer."},
+{u:4,f:"plant",q:"In the plant diagram, which numbered arrow shows water entering the plant?",o:["1","2","3","4"],a:0,e:"Water enters through the roots and travels up the xylem to the leaves."},
+{u:4,f:"plant",q:"In the plant diagram, which numbered arrow shows oxygen leaving the leaf?",o:["1","2","3","4"],a:2,e:"Arrow 2 is carbon dioxide entering the leaf; arrow 3 is oxygen leaving as a product of photosynthesis."},
+{u:4,q:"Which tissue carries water up from the roots to the leaves?",o:["Xylem","Phloem","Epidermis","Cuticle"],a:0,e:"Xylem carries water up. Phloem carries sugars made in the leaves to the rest of the plant."},
+{u:4,q:"Which plant tissue transports glucose from the leaves to other parts of the plant?",o:["Phloem","Xylem","Stomata","Roots"],a:0,e:"Phloem moves sugars (glucose) throughout the plant."},
+{u:4,f:"graphs",q:"As light intensity increases, the rate of photosynthesis rises and then levels off. Which graph shows this?",o:["Graph A","Graph B","Graph C","None of them"],a:0,e:"At low light, more light means faster photosynthesis. Eventually another factor limits it and the rate levels off."},
+{u:4,f:"graphs",q:"As temperature increases, photosynthesis rises, peaks, then drops as enzymes denature. Which graph shows this?",o:["Graph A","Graph B","Graph C","None of them"],a:2,e:"Too much heat denatures the enzymes involved, so the rate falls after the optimal temperature."},
+{u:4,q:"What is the overall process of cellular respiration?",o:["Glucose is broken down to release energy stored as ATP","Light energy is stored in glucose","Carbon dioxide is turned into sugar","ATP is turned into glucose"],a:0,e:"Cellular respiration breaks down glucose to make ATP for the cell."},
+{u:4,q:"Which equation summarizes aerobic cellular respiration?",o:["C6H12O6 + 6O2 → 6CO2 + 6H2O + ATP","6CO2 + 6H2O + light → C6H12O6 + 6O2","C6H12O6 → 2 alcohol + 2CO2","6O2 + 6CO2 → C6H12O6"],a:0,e:"Glucose and oxygen go in; carbon dioxide, water, and ATP come out."},
+{u:4,q:"Which organelle is the main site of aerobic cellular respiration?",o:["Mitochondrion","Chloroplast","Golgi apparatus","Cell wall"],a:0,e:"The mitochondrion is the \"powerhouse\" where most ATP is made."},
+{u:4,q:"Which type of organism carries out cellular respiration?",o:["Both plants and animals","Only animals","Only plants","Only bacteria"],a:0,e:"Plants also need ATP, so they respire too. They just make their own glucose first."},
+{u:4,f:"cycle",q:"In the diagram, what is moving along arrow 1 from the chloroplast to the mitochondrion?",o:["Glucose and oxygen","Carbon dioxide and water","ATP and light","Lactic acid"],a:0,e:"Photosynthesis products (glucose and oxygen) are the reactants of cellular respiration."},
+{u:4,f:"cycle",q:"In the diagram, what is moving along arrow 2 back to the chloroplast?",o:["Carbon dioxide and water","Glucose and oxygen","Light energy","Only oxygen"],a:0,e:"Respiration products (carbon dioxide and water) are the reactants of photosynthesis."},
+{u:4,f:"venn",q:"In the Venn diagram, which zone would list \"requires oxygen\"?",o:["Zone 1: aerobic only","Zone 2: both","Zone 3: anaerobic only","None of them"],a:0,e:"Aerobic respiration needs oxygen. Anaerobic respiration does not."},
+{u:4,f:"venn",q:"In the Venn diagram, which fact belongs in the middle zone (2)?",o:["Makes the most ATP","Both break down glucose to make ATP","Produces lactic acid or alcohol","Requires oxygen"],a:1,e:"Both aerobic and anaerobic respiration start with glucose and make ATP."},
+{u:4,f:"venn",q:"In the Venn diagram, which fact belongs in zone 3 (anaerobic only)?",o:["Can produce lactic acid or alcohol (fermentation)","Requires oxygen","Makes the most ATP","Takes place in mitochondria only"],a:0,e:"Anaerobic respiration (fermentation) makes lactic acid in muscles or alcohol in yeast, and far less ATP."},
+{u:4,q:"Your muscles burn and make lactic acid during an intense sprint. Why?",o:["Cells are using anaerobic respiration because oxygen is not arriving fast enough","Photosynthesis is happening in muscle cells","The mitochondria stopped making ATP completely","Muscle cells ran out of water"],a:0,e:"When oxygen is low, cells ferment glucose and make lactic acid, with much less ATP."},
+{u:4,f:"atpg",q:"The graph shows ATP made by muscle cells at different sugar concentrations. What does it show?",o:["More sugar means more ATP is made","More sugar means less ATP is made","Sugar has no effect on ATP","ATP makes sugar"],a:0,e:"Glucose is the fuel for cellular respiration, so more glucose lets cells make more ATP (until another factor limits it)."},
+{u:4,q:"Which process uses the products of the other as its reactants?",o:["Photosynthesis and cellular respiration are linked in a cycle","Only photosynthesis does","Neither does","Only fermentation does"],a:0,e:"Products of photosynthesis (glucose, oxygen) are reactants of respiration, and vice versa."}
+];
+
+/* Unit 4: shuffle answer positions for unordered options */
+Q.forEach(q=>{ if(q.u!==4||q.o.some(t=>/^(Graph|Zone|Setup|Reaction|Part|Both|Neither|None)\b|^[A-D1-4]$/.test(t)))return;
+  const c=q.o[q.a],o=q.o.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+  q.o=o;q.a=o.indexOf(c); });
+
+/* ---------- GAME ENGINE ---------- */
+const $=id=>document.getElementById(id);
+const UNIT_NAME={1:"Unit 1 · Characteristics of Life",2:"Unit 2 · Cell Cycle and Cancer",3:"Unit 3 · Chemistry of Life",4:"Unit 4 · Photosynthesis and Respiration"};
+const LETTERS=['A','B','C','D'];
+let deck=[],idx=0,phase='menu',endAt=0,totalMs=0,paused=false,pauseLeft=0,chosen=null,score=0,answered=0,lastMode='all',byUnit={},tm=null;
+
+$('allCount').textContent=Q.length+" questions";
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function show(id){['menu','game','end'].forEach(s=>$(s).hidden=(s!==id))}
+
+function start(mode){
+  clearInterval(rt);lastMode=mode;
+  if(mode==='quick') deck=shuffle(Q.slice()).slice(0,QUICK_COUNT);
+  else{deck=Q.filter(q=>mode==='all'||q.u===+mode); if($('shuffleQ').checked) shuffle(deck);}
+  idx=0;score=0;answered=0;byUnit={1:[0,0],2:[0,0],3:[0,0],4:[0,0]};
+  show('game');showQ();
+  clearInterval(tm);tm=setInterval(tick,100);
+}
+function showQ(){
+  const q=deck[idx];
+  phase='q';chosen=null;paused=false;
+  $('pausedNote').hidden=true;$('pauseBtn').textContent='Pause (Space)';
+  $('unitTag').textContent=UNIT_NAME[q.u];$('unitTag').className='tag u'+q.u;
+  $('count').textContent='Question '+(idx+1)+' of '+deck.length;
+  $('score').textContent='Score: '+score;
+  $('qtext').textContent=q.q;
+  document.body.dataset.u=q.u;
+  $('progbar').style.width=(idx/deck.length*100)+'%';
+  const qc=document.querySelector('.qcard');qc.classList.remove('enter');void qc.offsetWidth;qc.classList.add('enter');
+  const bn=$('banner'),msg=idx===Math.floor(deck.length/2)?'Halfway there!':(idx===deck.length-10?'Final 10 questions!':'');
+  bn.hidden=!msg;bn.textContent=msg;
+  if(msg){bn.classList.remove('show');void bn.offsetWidth;bn.classList.add('show');setTimeout(()=>{bn.hidden=true},3000)}
+  $('fig').innerHTML=getFig(q.f);
+  $('opts').innerHTML=q.o.map((t,i)=>`<button class="opt" data-i="${i}"><span class="chip">${LETTERS[i]}</span><span class="txt">${t}</span><span class="badge"></span></button>`).join('');
+  $('reveal').hidden=true;
+  $('phase').textContent='Think it over! Pick your answer.';
+  $('timer').className='timer';
+  totalMs=QUESTION_SECONDS*1000;endAt=Date.now()+totalMs;
+  paint(QUESTION_SECONDS);
+  window.scrollTo(0,0);fit();
+}
+function paint(left){
+  $('secs').textContent=Math.ceil(left);
+  $('secs').style.setProperty('--p',(left*1000/totalMs*100).toFixed(1));
+  $('bar').style.width=Math.max(0,left*1000/totalMs*100)+'%';
+  if(phase==='q') $('timer').className='timer'+(left<=5?' low':'');
+}
+function tick(){
+  if(paused||phase==='menu'||phase==='end') return;
+  const left=Math.max(0,(endAt-Date.now())/1000);
+  paint(left);
+  if(left<=0){ if(phase==='q') reveal(); else nextQ(); }
+}
+function pick(i){
+  if(phase!=='q'||paused) return;
+  chosen=i;
+  document.querySelectorAll('.opt').forEach((b,k)=>{
+    b.classList.toggle('picked',k===i);
+    b.querySelector('.badge').textContent=(k===i)?'Your pick':'';
+  });
+}
+function reveal(){
+  const q=deck[idx];
+  phase='r';
+  document.querySelectorAll('.opt').forEach((b,k)=>{
+    b.disabled=true;b.classList.remove('picked');
+    const bd=b.querySelector('.badge');
+    if(k===q.a){b.classList.add('right');bd.textContent=(chosen===k?'✓ Your pick: correct!':'✓ Correct answer');}
+    else if(k===chosen){b.classList.add('wrong');bd.textContent='✗ Your pick';}
+    else b.classList.add('dim');
+  });
+  if(chosen!==null){answered++;byUnit[q.u][1]++;if(chosen===q.a){score++;byUnit[q.u][0]++}}
+  $('score').textContent='Score: '+score;
+  $('reveal').hidden=false;
+  $('reveal').innerHTML=`<h3>✓ Answer: ${LETTERS[q.a]}. ${q.o[q.a]}</h3><p>${q.e}</p>`;
+  $('phase').textContent='Here is the answer. Next question coming up…';
+  $('timer').className='timer reveal';
+  totalMs=REVEAL_SECONDS*1000;endAt=Date.now()+totalMs;paint(REVEAL_SECONDS);
+}
+function nextQ(){
+  if(phase==='q'){reveal();return}
+  idx++;
+  if(idx>=deck.length) finish(); else showQ();
+}
+function finish(){
+  phase='end';clearInterval(tm);show('end');$('progbar').style.width='100%';$('app').style.zoom=1;$('app').style.minHeight='';burst();
+  let h='';
+  if(answered>0){
+    h+=`<p><strong>You answered ${answered} of ${deck.length} questions and got ${score} right.</strong></p><table><tr><th>Unit</th><th>Correct</th><th>Answered</th></tr>`;
+    [1,2,3,4].forEach(u=>{ if(deck.some(q=>q.u===u)) h+=`<tr><td>${UNIT_NAME[u]}</td><td>${byUnit[u][0]}</td><td>${byUnit[u][1]}</td></tr>`; });
+    h+='</table>';
+  }else h+=`<p>You made it through all ${deck.length} questions. Nice work!</p>`;
+  h+='<p class="hint" id="restartNote"></p>';
+  $('endBody').innerHTML=h;
+  let n=30;
+  const note=()=>{$('restartNote').textContent='A new round of '+QUICK_COUNT+' random questions starts in '+n+' seconds.'};
+  note();
+  rt=setInterval(()=>{n--;if(n<=0){clearInterval(rt);start('quick')}else note()},1000);
+}
+function togglePause(){
+  if(phase!=='q'&&phase!=='r') return;
+  if(!paused){paused=true;pauseLeft=endAt-Date.now();$('pauseBtn').textContent='Resume (Space)';$('pausedNote').hidden=false;}
+  else{paused=false;endAt=Date.now()+pauseLeft;$('pauseBtn').textContent='Pause (Space)';$('pausedNote').hidden=true;}
+}
+function toMenu(){start('quick')}
+function fit(){
+  const a=$('app'),rb=$('reveal'),q=deck[idx];
+  if(!q) return;
+  const was=rb.hidden;
+  a.style.zoom=1;a.style.minHeight='0';
+  rb.innerHTML='<h3>✓ Answer: '+LETTERS[q.a]+'. '+q.o[q.a]+'</h3><p>'+q.e+'</p>';rb.hidden=false;
+  const need=a.getBoundingClientRect().height;
+  rb.hidden=was;
+  const z=Math.min(Math.max(1,(innerWidth-32)/1300),(innerHeight-8)/need);
+  a.style.zoom=z;a.style.minHeight=(innerHeight/z)+'px';
+}
+function burst(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c=$('cf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#1f5fbf','#c2410c','#5b3fc4','#0e7490','#e0a100','#b3261e'];
+  const ps=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:6+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.random()*cols.length|0]}));
+  let t=0;
+  (function f(){t++;x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()});if(t<260)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();
+}
+
+/* ---------- EVENTS ---------- */
+document.querySelectorAll('.big').forEach(b=>b.addEventListener('click',()=>start(b.dataset.unit)));
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)pick(+b.dataset.i)});
+$('pauseBtn').addEventListener('click',togglePause);
+$('skipBtn').addEventListener('click',()=>{if(paused)togglePause();nextQ()});
+$('menuBtn').addEventListener('click',toMenu);
+$('endMenuBtn').addEventListener('click',toMenu);
+$('againBtn').addEventListener('click',()=>start(lastMode));
+document.addEventListener('keydown',e=>{
+  if(phase==='menu'||phase==='end') return;
+  const k=e.key.toLowerCase();
+  if(k===' '){e.preventDefault();togglePause();}
+  else if('abcd'.includes(k)&&k.length===1) pick('abcd'.indexOf(k));
+  else if('1234'.includes(k)&&k.length===1) pick(+k-1);
+  else if(e.key==='ArrowRight'){if(paused)togglePause();nextQ();}
+});
+let rt=null;
+let fs=18;
+$('larger').addEventListener('click',()=>{fs=Math.min(28,fs+2);document.documentElement.style.setProperty('--fs',fs+'px')});
+$('smaller').addEventListener('click',()=>{fs=Math.max(14,fs-2);document.documentElement.style.setProperty('--fs',fs+'px')});
+function toggleFS(){try{if(document.fullscreenElement){document.exitFullscreen()}else{document.documentElement.requestFullscreen().catch(()=>{})}}catch(e){}}
+$('fsBtn').addEventListener('click',toggleFS);
+document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')toggleFS()});
+document.addEventListener('fullscreenchange',()=>{setTimeout(()=>{if(phase==='q'||phase==='r')fit()},100)});
+window.addEventListener('resize',()=>{if(phase==='q'||phase==='r')fit()});
+start('quick');
+</script>
+
+</html>
